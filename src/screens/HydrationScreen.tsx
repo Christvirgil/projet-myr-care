@@ -34,7 +34,7 @@ export default function HydrationScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
         <ScreenHeader title="Hydratation du jour" onBack={() => navigation.goBack()}  right={<ProfileButton size={34} />} />
 

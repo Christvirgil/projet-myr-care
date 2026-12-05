@@ -341,7 +341,7 @@ export default function CrisisLogScreen() {
 
       {/* Formulaire : nouvelle entrée */}
       <Modal visible={formOpen} animationType="slide" onRequestClose={closeForm}>
-        <SafeAreaView style={styles.formSafe} edges={['top']}>
+        <SafeAreaView style={styles.formSafe} edges={['top', 'bottom']}>
           <ScrollView contentContainerStyle={styles.formContent} bounces={false}>
             <View style={styles.formHeader}>
               <TouchableOpacity style={styles.backButton} onPress={closeForm} hitSlop={8}>
@@ -391,7 +391,7 @@ export default function CrisisLogScreen() {
 
       {/* Detail d'une entree */}
       <Modal visible={detailEntry !== null} animationType="slide" onRequestClose={() => setDetailId(null)}>
-        <SafeAreaView style={styles.formSafe} edges={['top']}>
+        <SafeAreaView style={styles.formSafe} edges={['top', 'bottom']}>
           <ScrollView contentContainerStyle={styles.formContent} bounces={false}>
             <View style={styles.formHeader}>
               <TouchableOpacity

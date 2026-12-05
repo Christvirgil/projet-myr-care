@@ -137,7 +137,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
         <ScreenHeader title="Rendez-vous" onBack={() => navigation.goBack()}  right={<ProfileButton size={34} />} />
 

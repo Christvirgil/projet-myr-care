@@ -98,7 +98,7 @@ export default function ProfileScreen({ navigation }: Props) {
     : null;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
         <ScreenHeader title="Profil" onBack={() => navigation.goBack()} />
 
@@ -328,7 +328,7 @@ export default function ProfileScreen({ navigation }: Props) {
       </ScrollView>
 
       <Modal visible={addChildOpen} animationType="slide" transparent={false}>
-        <SafeAreaView style={styles.modalSafe} edges={['top']}>
+        <SafeAreaView style={styles.modalSafe} edges={['top', 'bottom']}>
           <ScrollView contentContainerStyle={styles.modalContent} bounces={false}>
             <ScreenHeader title="Ajouter un enfant" onBack={() => setAddChildOpen(false)} />
             <Field

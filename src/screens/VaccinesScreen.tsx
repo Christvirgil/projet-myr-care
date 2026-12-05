@@ -57,7 +57,7 @@ export default function VaccinesScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
         <ScreenHeader title="Calendrier des vaccins" onBack={() => navigation.goBack()}  right={<ProfileButton size={34} />} />
 

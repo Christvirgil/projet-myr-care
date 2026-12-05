@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
@@ -49,6 +50,9 @@ const styles = StyleSheet.create({
 });
 
 function TabsNavigator() {
+  /* Edge-to-edge : la barre d'onglets doit se relever au-dessus des
+     boutons de navigation du téléphone. */
+  const insets = useSafeAreaInsets();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -59,8 +63,8 @@ function TabsNavigator() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.primarySoftest,
-          height: 64,
-          paddingBottom: 8,
+          height: 64 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
           paddingTop: 6,
         },
         tabBarIcon: ({ focused, color, size }) => (

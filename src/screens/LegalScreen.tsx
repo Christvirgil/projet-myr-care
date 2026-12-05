@@ -32,7 +32,7 @@ const EMERGENCIES = [
 
 export default function LegalScreen({ navigation }: Props) {
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
         <ScreenHeader
           title="Politique & conditions"

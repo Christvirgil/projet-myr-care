@@ -80,7 +80,7 @@ export default function ConsultationsScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
         <ScreenHeader title="Consultations" onBack={() => navigation.goBack()}  right={<ProfileButton size={34} />} />
 
