@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F6B9C6"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.christvirgil.myrcare",
@@ -34,6 +29,18 @@
         "projectId": "b7e19be3-2174-4b92-86bf-a6e0dcf3b498"
       }
     },
-    "owner": "christvirgil"
+    "owner": "christvirgil",
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6B9C6"
+        }
+      ]
+    ]
   }
 }
