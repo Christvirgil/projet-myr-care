@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "MYR CARE",
+    "slug": "myr-care",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6B9C6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.christvirgil.myrcare",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.christvirgil.myrcare",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FCE4EC",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b7e19be3-2174-4b92-86bf-a6e0dcf3b498"
+      }
+    },
+    "owner": "christvirgil"
+  }
+}
