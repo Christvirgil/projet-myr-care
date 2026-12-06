@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Image,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,7 +13,6 @@ import ProfileButton from '../components/ProfileButton';
 import { colors, radius, spacing, typography } from '../theme';
 import {
   COMMANDMENTS,
-  EDUCATION_ITEMS,
   VACCINATION_SCHEDULE,
   VACCINATION_TIPS,
 } from '../data/content';
@@ -24,7 +22,6 @@ import type { TabsParamList } from '../navigation';
 
 type Props = BottomTabScreenProps<TabsParamList, 'Ressources'>;
 type Section = 'conseils' | 'vaccins';
-type EducationItem = (typeof EDUCATION_ITEMS)[number];
 
 const DAILY_ALERTS = [
   {
@@ -55,7 +52,7 @@ const DAILY_ALERTS = [
 
 export default function ResourcesScreen({ navigation }: Props) {
   const [section, setSection] = useState<Section>('conseils');
-  const [preview, setPreview] = useState<EducationItem | null>(null);
+  const [openCommandment, setOpenCommandment] = useState<number | null>(0);
   const { map } = useVaccines();
   const doneCount = VACCINE_SEEDS.filter((v) => map[v.id]?.done).length;
 
@@ -99,24 +96,37 @@ export default function ResourcesScreen({ navigation }: Props) {
                 Les 10 commandements de l’enfant drépanocytaire
               </Text>
               <Text style={styles.introText}>
-                Conseils pour rester fort·e et en bonne santé.
+                Touchez un commandement pour lire le conseil.
               </Text>
             </View>
-            {COMMANDMENTS.map((item, index) => (
-              <View key={item.title} style={styles.card}>
-                <View style={styles.row}>
-                  <View style={styles.numberBadge}>
-                    <Text style={styles.numberText} numberOfLines={1}>
-                      {index + 1}
+            {COMMANDMENTS.map((item, index) => {
+              const open = openCommandment === index;
+              return (
+                <TouchableOpacity
+                  key={item.title}
+                  style={styles.card}
+                  activeOpacity={0.85}
+                  onPress={() => setOpenCommandment(open ? null : index)}
+                >
+                  <View style={styles.row}>
+                    <View style={styles.numberBadge}>
+                      <Text style={styles.numberText} numberOfLines={1}>
+                        {index + 1}
+                      </Text>
+                    </View>
+                    <Text style={styles.accordionTitle} numberOfLines={2}>
+                      {item.title}
                     </Text>
+                    <Icon
+                      name={open ? 'chevron-up' : 'chevron-down'}
+                      size={18}
+                      color={colors.brownSoft}
+                    />
                   </View>
-                  <View style={styles.textBlock}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
-                    <Text style={styles.cardText}>{item.text}</Text>
-                  </View>
-                </View>
-              </View>
-            ))}
+                  {open && <Text style={styles.accordionText}>{item.text}</Text>}
+                </TouchableOpacity>
+              );
+            })}
             <View style={styles.tipCard}>
               <View style={styles.tipHeader}>
                 <Icon name="water" size={18} color={colors.gold} />
@@ -130,20 +140,49 @@ export default function ResourcesScreen({ navigation }: Props) {
             </View>
 
             <Text style={styles.sectionTitle}>Comprendre la maladie</Text>
-            {EDUCATION_ITEMS.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.eduCard}
-                activeOpacity={0.85}
-                onPress={() => setPreview(item)}
-              >
-                <View style={styles.eduImageWrapper}>
-                  <Image source={item.image} style={styles.eduImage} resizeMode="cover" />
+            <TouchableOpacity
+              style={styles.eduCard}
+              activeOpacity={0.85}
+              onPress={() => navigation.getParent()?.navigate('Education')}
+            >
+              <View style={styles.eduImageWrapper}>
+                <Image
+                  source={require('../../assets/edu-comprendre-1min.jpg')}
+                  style={styles.eduImage}
+                  resizeMode="cover"
+                />
+              </View>
+              <View style={styles.eduLinkRow}>
+                <View style={styles.textBlock}>
+                  <Text style={styles.eduTitle}>10 articles pour tout comprendre</Text>
+                  <Text style={styles.eduText}>
+                    La maladie, la transmission, les crises, l’école, les idées fausses.
+                  </Text>
                 </View>
-                <Text style={styles.eduTitle}>{item.title}</Text>
-                <Text style={styles.eduText}>{item.text}</Text>
-              </TouchableOpacity>
-            ))}
+                <Icon name="chevron-forward" size={18} color={colors.brownSoft} />
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.bulletinCard}
+              activeOpacity={0.85}
+              onPress={() => navigation.getParent()?.navigate('Bulletin')}
+            >
+              <View style={styles.alertRow}>
+                <View style={[styles.alertIconBadge, { backgroundColor: `${colors.gold}26` }]}>
+                  <Icon name="newspaper" size={20} color={colors.goldDeep} />
+                </View>
+                <View style={styles.alertTextBlock}>
+                  <Text style={[styles.alertTitle, { color: colors.goldDeep }]}>
+                    Bulletin d’info des Mamans Guerrières
+                  </Text>
+                  <Text style={styles.alertText}>
+                    Numéro 1 : l’édito, les témoignages, l’astuce du mois et l’agenda.
+                  </Text>
+                </View>
+                <Icon name="chevron-forward" size={18} color={colors.brownSoft} />
+              </View>
+            </TouchableOpacity>
 
             <Text style={styles.sectionTitle}>Alertes du quotidien</Text>
             {DAILY_ALERTS.map((alert) => (
@@ -233,21 +272,6 @@ export default function ResourcesScreen({ navigation }: Props) {
           Toujours suivre l’avis de votre pédiatre ou professionnel de santé.
         </Text>
       </ScrollView>
-
-      <Modal visible={preview !== null} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
-        <View style={styles.modalBackdrop}>
-          <TouchableOpacity
-            style={styles.modalClose}
-            activeOpacity={0.8}
-            onPress={() => setPreview(null)}
-          >
-            <Icon name="close" size={22} color={colors.white} />
-          </TouchableOpacity>
-          {preview !== null && (
-            <Image source={preview.image} style={styles.modalImage} resizeMode="contain" />
-          )}
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -316,6 +340,8 @@ const styles = StyleSheet.create({
   textBlock: { flex: 1, flexShrink: 1, gap: 2 },
   cardTitle: { ...typography.heading, fontSize: 16 },
   cardText: { ...typography.body, lineHeight: 22 },
+  accordionTitle: { ...typography.heading, fontSize: 16, flex: 1, flexShrink: 1 },
+  accordionText: { ...typography.body, lineHeight: 22, marginTop: spacing.s },
   tipCard: {
     backgroundColor: colors.goldSoft,
     borderRadius: radius.l,
@@ -337,6 +363,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.l,
     padding: spacing.m,
     gap: spacing.s,
+  },
+  eduLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
+  },
+  bulletinCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.l,
+    padding: spacing.m,
+    borderWidth: 1,
+    borderColor: colors.goldSoft,
   },
   eduImageWrapper: {
     borderRadius: radius.m,
@@ -379,20 +417,4 @@ const styles = StyleSheet.create({
   },
   partnerLogo: { width: '100%', height: 90 },
   partnerText: { ...typography.small, textAlign: 'center' },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(30, 16, 20, 0.97)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalImage: { width: '100%', height: '100%' },
-  modalClose: {
-    position: 'absolute',
-    top: spacing.l,
-    right: spacing.m,
-    zIndex: 1,
-    padding: spacing.s,
-    borderRadius: radius.round,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-  },
 });

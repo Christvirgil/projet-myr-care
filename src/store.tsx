@@ -432,3 +432,41 @@ export const DEFAULT_MEDICAL: MedicalFollowUp = {
 export function useMedical() {
   return useStored<MedicalFollowUp>(useChildKey('medical'), DEFAULT_MEDICAL);
 }
+
+/* ------------------------------------------------------------------ */
+/* Espace rédaction : contenu édité par l’administratrice depuis       */
+/* l’application. Ces données sont globales (partagées par tous les    */
+/* enfants) : elles ne font donc pas partie de DATA_SUFFIXES, qui ne   */
+/* concerne que les données rattachées à un enfant.                    */
+/* ------------------------------------------------------------------ */
+
+export type Article = {
+  id: string;
+  title: string;
+  teaser: string;
+  paragraphs: string[];
+  imageUri?: string; // photo choisie dans la galerie par l’administratrice
+};
+
+export type Astuce = {
+  title: string;
+  text: string;
+};
+
+/* Liste d’articles personnalisés : un article dont l’id correspond à
+   celui d’un article de EDUCATION_ITEMS le remplace. */
+export function useArticles() {
+  return useStored<Article[]>('myrcare.articles', []);
+}
+
+/* Astuce du mois du bulletin : null tant que l’administratrice n’a rien
+   enregistré, l’écran affiche alors BULLETIN.astuce. */
+export function useAstuce() {
+  return useStored<Astuce | null>('myrcare.bulletinAstuce', null);
+}
+
+/* Mode rédaction : activé par le code saisi dans l’écran Profil. */
+export function useAdminMode() {
+  const [isAdmin, setAdminMode] = useStored<boolean>('myrcare.admin', false);
+  return { isAdmin, setAdminMode };
+}

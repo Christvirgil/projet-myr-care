@@ -11,6 +11,8 @@ export type RootStackParamList = {
   Treatments: undefined;
   Profil: undefined;
   Legal: undefined;
+  Education: undefined;
+  Bulletin: undefined;
 };
 
 export type TabsParamList = {

@@ -8,6 +8,7 @@ import { Card, Field, PrimaryButton, ScreenHeader, SectionTitle, StatCard } from
 import { colors, radius, spacing, typography } from '../theme';
 import { BLOOD_GROUPS } from '../data/content';
 import {
+  useAdminMode,
   useAppointments,
   useChild,
   useConsultations,
@@ -22,8 +23,14 @@ import type { RootStackParamList } from '../navigation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profil'>;
 
+/* Code d’accès à l’espace rédaction (administratrice). */
+const ADMIN_CODE = '1234';
+
 export default function ProfileScreen({ navigation }: Props) {
   const [profile, setProfile] = useProfile();
+  const { isAdmin, setAdminMode } = useAdminMode();
+  const [codeInput, setCodeInput] = useState('');
+  const [codeError, setCodeError] = useState(false);
   const { children, activeId, setActiveId, addChild, removeChild } = useChild();
   const [entries] = useCrisisEntries();
   const [consultations] = useConsultations();
@@ -64,6 +71,16 @@ export default function ProfileScreen({ navigation }: Props) {
   const save = () => {
     setProfile(draft);
     Alert.alert('Profil enregistré', 'Les informations ont été mises à jour.');
+  };
+
+  const unlockAdmin = () => {
+    if (codeInput.trim() === ADMIN_CODE) {
+      setAdminMode(true);
+      setCodeInput('');
+      setCodeError(false);
+    } else {
+      setCodeError(true);
+    }
   };
 
   const submitAddChild = () => {
@@ -302,6 +319,50 @@ export default function ProfileScreen({ navigation }: Props) {
           </Text>
         </Card>
 
+        <Card>
+          <SectionTitle icon="create">Espace rédaction</SectionTitle>
+          {isAdmin ? (
+            <>
+              <Text style={styles.adminActiveText}>Mode rédaction activé</Text>
+              <Text style={styles.adminHint}>
+                Vous pouvez créer et modifier les articles et l’astuce du mois.
+              </Text>
+              <PrimaryButton
+                label="Se déconnecter du mode rédaction"
+                icon="log-out-outline"
+                onPress={() => setAdminMode(false)}
+              />
+            </>
+          ) : (
+            <>
+              <Text style={styles.adminHint}>
+                Réservée à l’administratrice : saisissez le code pour gérer les articles et
+                l’astuce du mois.
+              </Text>
+              <Field
+                label="Code d’accès"
+                value={codeInput}
+                onChangeText={(value) => {
+                  setCodeInput(value);
+                  setCodeError(false);
+                }}
+                placeholder="Code à 4 chiffres"
+                secureTextEntry
+                keyboardType="number-pad"
+              />
+              {codeError ? (
+                <Text style={styles.codeError}>Code incorrect, réessayez.</Text>
+              ) : null}
+              <PrimaryButton
+                label="Déverrouiller"
+                icon="lock-open"
+                onPress={unlockAdmin}
+                disabled={!codeInput.trim()}
+              />
+            </>
+          )}
+        </Card>
+
         <TouchableOpacity
           style={styles.legalCard}
           onPress={() => navigation.navigate('Legal')}
@@ -524,6 +585,9 @@ const styles = StyleSheet.create({
   chipText: { ...typography.small, fontWeight: '700' },
   chipTextActive: { color: colors.white },
   summaryLine: { ...typography.body },
+  adminActiveText: { ...typography.body, fontWeight: '700', color: colors.success },
+  adminHint: { ...typography.small, lineHeight: 19 },
+  codeError: { ...typography.small, color: colors.danger, fontWeight: '700' },
   vaccineRow: {
     flexDirection: 'row',
     alignItems: 'center',

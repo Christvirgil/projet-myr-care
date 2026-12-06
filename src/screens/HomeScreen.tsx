@@ -71,7 +71,7 @@ export default function HomeScreen({ navigation }: Props) {
 
         <LinearGradient colors={[...gradients.hero]} style={styles.heroCard}>
           <Text style={styles.heroTitle}>
-            {greeting()} Maman Guerrières
+            {greeting()} Mamans Guerrières
           </Text>
           <Text style={styles.heroSub} numberOfLines={2}>
             Nous sommes là pour lutter contre la drépanocytose
@@ -235,6 +235,18 @@ export default function HomeScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity
+          style={styles.bulletinTeaser}
+          onPress={() => navigation.getParent()?.navigate('Bulletin')}
+          activeOpacity={0.85}
+        >
+          <Icon name="newspaper" size={18} color={colors.goldDeep} />
+          <Text style={styles.bulletinTeaserText} numberOfLines={1}>
+            Bulletin d’info des Mamans Guerrières
+          </Text>
+          <Icon name="chevron-forward" size={16} color={colors.brownSoft} />
+        </TouchableOpacity>
+
         <Text style={styles.quote} numberOfLines={2}>
           « Nous sommes avec vous à chaque étape »
         </Text>
@@ -356,5 +368,23 @@ const styles = StyleSheet.create({
   },
   progressFill: { height: '100%', backgroundColor: colors.gold, borderRadius: radius.round },
   quote: { ...typography.body, fontStyle: 'italic', textAlign: 'center', color: colors.primary },
+  bulletinTeaser: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.goldSoft,
+    borderRadius: radius.round,
+    paddingVertical: spacing.s,
+    paddingHorizontal: spacing.m,
+  },
+  bulletinTeaserText: {
+    ...typography.small,
+    fontWeight: '700',
+    color: colors.brown,
+    flex: 1,
+    flexShrink: 1,
+  },
   quoteSmall: { ...typography.small, fontStyle: 'italic', textAlign: 'center' },
 });

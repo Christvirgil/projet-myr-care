@@ -24,6 +24,8 @@ import TreatmentsScreen from './src/screens/TreatmentsScreen';
 import QuickActionsScreen from './src/screens/QuickActionsScreen';
 import BrandLoader from './src/components/BrandLoader';
 import LegalScreen from './src/screens/LegalScreen';
+import EducationScreen from './src/screens/EducationScreen';
+import BulletinScreen from './src/screens/BulletinScreen';
 import { ReminderSync } from './src/reminders';
 import { ChildProvider, useOnboarded } from './src/store';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -120,6 +122,8 @@ function RootNavigator() {
       <Stack.Screen name="Treatments" component={TreatmentsScreen} />
       <Stack.Screen name="Profil" component={ProfileScreen} />
       <Stack.Screen name="Legal" component={LegalScreen} />
+      <Stack.Screen name="Education" component={EducationScreen} />
+      <Stack.Screen name="Bulletin" component={BulletinScreen} />
     </Stack.Navigator>
   );
 }
