@@ -37,14 +37,22 @@ import {
 } from '../store';
 import { formatDateLong, formatDateShort, daysSinceLabel } from '../utils/dates';
 
-const DURATIONS = [15, 30, 60, 120, 240];
+const DURATIONS = [15, 30, 60, 120, 240, 480, 720, 1440, 2880, 4320, 10080, 20160];
 
 function formatDuration(minutes: number) {
   if (!minutes) return '';
   if (minutes < 60) return `${minutes} min`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h} h ${m}` : `${h} h`;
+  if (minutes < 1440) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m ? `${h} h ${m}` : `${h} h`;
+  }
+  if (minutes % 10080 === 0) {
+    const w = minutes / 10080;
+    return w > 1 ? `${w} semaines` : '1 semaine';
+  }
+  const d = minutes / 1440;
+  return d > 1 ? `${d} jours` : '1 jour';
 }
 
 const PAIN_OPTIONS: SelectOption[] = Array.from({ length: 11 }, (_, i) => ({
@@ -61,6 +69,11 @@ const LOCATION_OPTIONS: SelectOption[] = CRISIS_LOCATIONS.map((l) => ({ id: l, l
 const SYMPTOM_OPTIONS: SelectOption[] = CRISIS_SYMPTOMS.map((s) => ({ id: s, label: s }));
 const MOOD_OPTIONS: SelectOption[] = MOODS.map((m) => ({ id: m.id, label: m.label }));
 const TAG_OPTIONS: SelectOption[] = CRISIS_TAGS.map((t) => ({ id: t.id, label: t.label }));
+
+/* Compatibilité : les anciennes entrées ont location (string), les nouvelles locations (string[]). */
+function entryLocations(entry: CrisisEntry): string[] {
+  return entry.locations ?? (entry.location ? [entry.location] : []);
+}
 
 type ModalKey = 'pain' | 'duration' | 'location' | 'symptoms' | 'mood' | 'tags' | null;
 
@@ -86,7 +99,7 @@ export default function CrisisLogScreen() {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [pain, setPain] = useState(3);
   const [duration, setDuration] = useState(30);
-  const [location, setLocation] = useState('');
+  const [locations, setLocations] = useState<string[]>([]);
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -160,7 +173,7 @@ export default function CrisisLogScreen() {
     setNotes('');
     setTags([]);
     setSymptoms([]);
-    setLocation('');
+    setLocations([]);
     setPain(3);
     setDuration(30);
     setMood('calme');
@@ -172,7 +185,7 @@ export default function CrisisLogScreen() {
       date: new Date().toISOString(),
       pain,
       durationMinutes: duration,
-      location,
+      locations,
       symptoms,
       notes: notes.trim(),
       tags,
@@ -283,6 +296,14 @@ export default function CrisisLogScreen() {
               </Text>
             </View>
           ) : null}
+          {entryLocations(entry).length > 0 ? (
+            <View style={styles.fact}>
+              <Icon name="body-outline" size={14} color={colors.brownSoft} />
+              <Text style={styles.factText}>
+                {entryLocations(entry).length} endroit{entryLocations(entry).length > 1 ? 's' : ''}
+              </Text>
+            </View>
+          ) : null}
         </View>
         <View style={styles.entryFooter}>
           <Text style={styles.readMore}>Voir ce qui s’est passé</Text>
@@ -355,7 +376,7 @@ export default function CrisisLogScreen() {
             <Card>
               {selectorRow('pain', 'pulse', 'Douleur', `${pain}/10 — ${PAIN_LABELS[pain]}`)}
               {selectorRow('duration', 'time-outline', 'Durée', formatDuration(duration))}
-              {selectorRow('location', 'body-outline', 'Localisation', location)}
+              {selectorRow('location', 'body-outline', 'Localisation', locations.join(' • '))}
               {selectorRow(
                 'symptoms',
                 'thermometer-outline',
@@ -426,10 +447,12 @@ export default function CrisisLogScreen() {
                       </Text>
                     </View>
                   ) : null}
-                  {detailEntry.location ? (
+                  {entryLocations(detailEntry).length > 0 ? (
                     <View style={styles.detailLine}>
                       <Icon name="body-outline" size={18} color={colors.brownSoft} />
-                      <Text style={styles.detailText}>Localisation : {detailEntry.location}</Text>
+                      <Text style={styles.detailText}>
+                        Localisation : {entryLocations(detailEntry).join(', ')}
+                      </Text>
                     </View>
                   ) : null}
                   {detailEntry.mood ? (
@@ -552,9 +575,10 @@ export default function CrisisLogScreen() {
         visible={openModal === 'location'}
         title="Localisation de la douleur"
         options={LOCATION_OPTIONS}
-        selected={location ? [location] : []}
+        selected={locations}
+        multi
         onClose={closeModal}
-        onToggle={(id) => setLocation(location === id ? '' : id)}
+        onToggle={(id) => toggleIn(locations, setLocations, id)}
       />
       <SelectModal
         visible={openModal === 'symptoms'}

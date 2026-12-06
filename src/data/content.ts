@@ -104,3 +104,24 @@ export const VACCINATION_TIPS = [
 ];
 
 export const BLOOD_GROUPS = ['SS', 'SC', 'Sβ-thal', 'AS', 'AC', 'AA'];
+
+export const EDUCATION_ITEMS = [
+  {
+    id: 'comprendre',
+    image: require('../../assets/edu-comprendre-1min.jpg'),
+    title: 'La maladie en 1 minute',
+    text: 'Globule rond = en bonne santé. Globule faucille = drépanocytose.',
+  },
+  {
+    id: 'rond',
+    image: require('../../assets/edu-globule-rond.jpg'),
+    title: 'Quand ça circule bien',
+    text: 'Les globules ronds et souples passent facilement dans les vaisseaux : pas de douleur.',
+  },
+  {
+    id: 'faucille',
+    image: require('../../assets/edu-globule-faucille.jpg'),
+    title: 'Quand ça bloque',
+    text: 'Les globules en croissant s’agglutinent, la circulation est bloquée : c’est la crise douloureuse.',
+  },
+];

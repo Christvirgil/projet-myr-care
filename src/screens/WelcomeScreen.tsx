@@ -140,6 +140,17 @@ export default function WelcomeScreen({ navigation }: Props) {
               Politique de confidentialité et conditions d’utilisation
             </Text>
           </TouchableOpacity>
+
+          <View style={styles.partnerBlock}>
+            <Image
+              source={require('../../assets/association-ev.jpg')}
+              style={styles.partnerLogo}
+              resizeMode="contain"
+            />
+            <Text style={styles.partnerText}>
+              En partenariat avec l’association Espoir de Vivre
+            </Text>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -218,4 +229,7 @@ const styles = StyleSheet.create({
   },
   ctaText: { color: colors.white, fontWeight: '800', fontSize: 16 },
   legalLink: { ...typography.small, textAlign: 'center', textDecorationLine: 'underline' },
+  partnerBlock: { alignItems: 'center', gap: spacing.s },
+  partnerLogo: { height: 60, borderRadius: radius.m },
+  partnerText: { ...typography.small, fontStyle: 'italic', textAlign: 'center' },
 });

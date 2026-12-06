@@ -1,19 +1,61 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '../components/Icon';
 import ProfileButton from '../components/ProfileButton';
 import { colors, radius, spacing, typography } from '../theme';
-import { COMMANDMENTS, VACCINATION_SCHEDULE, VACCINATION_TIPS } from '../data/content';
+import {
+  COMMANDMENTS,
+  EDUCATION_ITEMS,
+  VACCINATION_SCHEDULE,
+  VACCINATION_TIPS,
+} from '../data/content';
 import { useVaccines, VACCINE_SEEDS } from '../store';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { TabsParamList } from '../navigation';
 
 type Props = BottomTabScreenProps<TabsParamList, 'Ressources'>;
 type Section = 'conseils' | 'vaccins';
+type EducationItem = (typeof EDUCATION_ITEMS)[number];
+
+const DAILY_ALERTS = [
+  {
+    id: 'chaleur',
+    icon: 'thermometer',
+    color: colors.danger,
+    title: 'Alerte chaleur',
+    text:
+      'Grand chaleur = risque de déshydratation et de crise. Donnez à boire très souvent, évitez le soleil de midi, jamais d’effort intense quand il fait chaud.',
+  },
+  {
+    id: 'froid',
+    icon: 'snow',
+    color: colors.primary,
+    title: 'Alerte froid',
+    text:
+      'Le froid déclenche des crises. Couvrez bien l’enfant (mains, pieds, tête), évitez les bains froids et la climatisation directe.',
+  },
+  {
+    id: 'hydratation',
+    icon: 'water',
+    color: colors.goldDeep,
+    title: 'Alerte hydratation',
+    text:
+      'L’eau est le meilleur remède : visez 8 verres par jour, plus s’il fait chaud ou après le sport.',
+  },
+] as const;
 
 export default function ResourcesScreen({ navigation }: Props) {
   const [section, setSection] = useState<Section>('conseils');
+  const [preview, setPreview] = useState<EducationItem | null>(null);
   const { map } = useVaccines();
   const doneCount = VACCINE_SEEDS.filter((v) => map[v.id]?.done).length;
 
@@ -86,6 +128,37 @@ export default function ResourcesScreen({ navigation }: Props) {
                 Boire de l’eau régulièrement tout au long de la journée, sans attendre d’avoir soif.
               </Text>
             </View>
+
+            <Text style={styles.sectionTitle}>Comprendre la maladie</Text>
+            {EDUCATION_ITEMS.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.eduCard}
+                activeOpacity={0.85}
+                onPress={() => setPreview(item)}
+              >
+                <View style={styles.eduImageWrapper}>
+                  <Image source={item.image} style={styles.eduImage} resizeMode="cover" />
+                </View>
+                <Text style={styles.eduTitle}>{item.title}</Text>
+                <Text style={styles.eduText}>{item.text}</Text>
+              </TouchableOpacity>
+            ))}
+
+            <Text style={styles.sectionTitle}>Alertes du quotidien</Text>
+            {DAILY_ALERTS.map((alert) => (
+              <View key={alert.id} style={styles.alertCard}>
+                <View style={styles.alertRow}>
+                  <View style={[styles.alertIconBadge, { backgroundColor: `${alert.color}1A` }]}>
+                    <Icon name={alert.icon} size={20} color={alert.color} />
+                  </View>
+                  <View style={styles.alertTextBlock}>
+                    <Text style={[styles.alertTitle, { color: alert.color }]}>{alert.title}</Text>
+                    <Text style={styles.alertText}>{alert.text}</Text>
+                  </View>
+                </View>
+              </View>
+            ))}
           </>
         ) : (
           <>
@@ -142,10 +215,39 @@ export default function ResourcesScreen({ navigation }: Props) {
           </>
         )}
 
+        <View style={styles.partnerCard}>
+          <Text style={styles.partnerTitle}>Avec l’association Espoir de Vivre</Text>
+          <View style={styles.partnerLogoWrapper}>
+            <Image
+              source={require('../../assets/association-ev.jpg')}
+              style={styles.partnerLogo}
+              resizeMode="contain"
+            />
+          </View>
+          <Text style={styles.partnerText}>
+            Lutte pour les enfants drépanocytaires, orphelins et handicapés.
+          </Text>
+        </View>
+
         <Text style={styles.footer}>
           Toujours suivre l’avis de votre pédiatre ou professionnel de santé.
         </Text>
       </ScrollView>
+
+      <Modal visible={preview !== null} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
+        <View style={styles.modalBackdrop}>
+          <TouchableOpacity
+            style={styles.modalClose}
+            activeOpacity={0.8}
+            onPress={() => setPreview(null)}
+          >
+            <Icon name="close" size={22} color={colors.white} />
+          </TouchableOpacity>
+          {preview !== null && (
+            <Image source={preview.image} style={styles.modalImage} resizeMode="contain" />
+          )}
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -229,4 +331,68 @@ const styles = StyleSheet.create({
   vaccineAge: { ...typography.heading, fontSize: 15, color: colors.primary },
   vaccineName: { ...typography.body },
   footer: { ...typography.small, textAlign: 'center', marginTop: spacing.s },
+  sectionTitle: { ...typography.heading, fontSize: 18 },
+  eduCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.l,
+    padding: spacing.m,
+    gap: spacing.s,
+  },
+  eduImageWrapper: {
+    borderRadius: radius.m,
+    overflow: 'hidden',
+    height: 200,
+    backgroundColor: colors.primarySoftest,
+  },
+  eduImage: { width: '100%', height: '100%' },
+  eduTitle: { ...typography.heading, fontSize: 16 },
+  eduText: { ...typography.small, lineHeight: 19 },
+  alertCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.l,
+    padding: spacing.m,
+  },
+  alertRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.m },
+  alertIconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.round,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  alertTextBlock: { flex: 1, flexShrink: 1, gap: 2 },
+  alertTitle: { ...typography.heading, fontSize: 16 },
+  alertText: { ...typography.body, lineHeight: 22 },
+  partnerCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.l,
+    padding: spacing.m,
+    alignItems: 'center',
+    gap: spacing.s,
+  },
+  partnerTitle: { ...typography.heading, fontSize: 16, textAlign: 'center' },
+  partnerLogoWrapper: {
+    width: '100%',
+    backgroundColor: colors.white,
+    borderRadius: radius.m,
+    padding: spacing.s,
+  },
+  partnerLogo: { width: '100%', height: 90 },
+  partnerText: { ...typography.small, textAlign: 'center' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(30, 16, 20, 0.97)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalImage: { width: '100%', height: '100%' },
+  modalClose: {
+    position: 'absolute',
+    top: spacing.l,
+    right: spacing.m,
+    zIndex: 1,
+    padding: spacing.s,
+    borderRadius: radius.round,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
 });

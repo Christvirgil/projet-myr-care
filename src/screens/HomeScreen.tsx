@@ -16,7 +16,6 @@ import {
   useChild,
   useCrisisEntries,
   useHydration,
-  useProfile,
   useTreatments,
 } from '../store';
 import { daysSinceLabel, formatDateShort, greeting } from '../utils/dates';
@@ -27,7 +26,6 @@ type Props = BottomTabScreenProps<TabsParamList, 'Accueil'>;
 const NOW = Date.now();
 
 export default function HomeScreen({ navigation }: Props) {
-  const [profile] = useProfile();
   const { children, activeId, setActiveId } = useChild();
   const { today } = useHydration();
   const [entries] = useCrisisEntries();
@@ -73,11 +71,10 @@ export default function HomeScreen({ navigation }: Props) {
 
         <LinearGradient colors={[...gradients.hero]} style={styles.heroCard}>
           <Text style={styles.heroTitle}>
-            {greeting()} Maman Guerrière
+            {greeting()} Maman Guerrières
           </Text>
           <Text style={styles.heroSub} numberOfLines={2}>
-            Nous sommes là pour vous
-            {profile.name ? ` et ${profile.name}` : ''} aujourd’hui
+            Nous sommes là pour lutter contre la drépanocytose
           </Text>
         </LinearGradient>
 

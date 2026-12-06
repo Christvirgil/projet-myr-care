@@ -24,7 +24,8 @@ export type CrisisEntry = {
   date: string;
   pain: number;
   durationMinutes: number;
-  location: string;
+  locations?: string[];
+  location?: string;
   symptoms: string[];
   notes: string;
   tags: string[];
@@ -96,6 +97,7 @@ const DATA_SUFFIXES = [
   'appointments',
   'consultations',
   'treatments',
+  'medical',
 ] as const;
 
 export const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -410,3 +412,23 @@ export const VACCINE_SEEDS = VACCINATION_SCHEDULE.map((item, index) => ({
   id: seedVaccineId(index),
   ...item,
 }));
+
+export type Transfusion = { id: string; date: string; place: string };
+export type HemoglobinEntry = { id: string; date: string; value: string };
+export type MedicalFollowUp = {
+  transfusions: Transfusion[];
+  hemoglobines: HemoglobinEntry[];
+  weightKg: string;
+  heightCm: string;
+  mesuresDate: string;
+};
+export const DEFAULT_MEDICAL: MedicalFollowUp = {
+  transfusions: [],
+  hemoglobines: [],
+  weightKg: '',
+  heightCm: '',
+  mesuresDate: '',
+};
+export function useMedical() {
+  return useStored<MedicalFollowUp>(useChildKey('medical'), DEFAULT_MEDICAL);
+}

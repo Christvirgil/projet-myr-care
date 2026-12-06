@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -87,6 +87,19 @@ export default function LegalScreen({ navigation }: Props) {
           ))}
         </View>
 
+        <View style={styles.partnerCard}>
+          <Image
+            source={require('../../assets/association-ev.jpg')}
+            style={styles.partnerLogo}
+            resizeMode="contain"
+          />
+          <Text style={styles.partnerTitle}>Avec l’association Espoir de Vivre</Text>
+          <Text style={styles.partnerText}>
+            MYR CARE est réalisée avec l’association Espoir de Vivre, qui lutte pour les
+            enfants drépanocytaires, orphelins et handicapés.
+          </Text>
+        </View>
+
         <View style={styles.footer}>
           <Text style={styles.footerName}>{APP_NAME}</Text>
           <Text style={styles.footerTagline}>Prendre soin de soi, chaque jour</Text>
@@ -154,6 +167,15 @@ const styles = StyleSheet.create({
   },
   emergencyLabel: { ...typography.body, fontWeight: '600', flex: 1, flexShrink: 1 },
   emergencyNumber: { fontSize: 20, fontWeight: '800', color: colors.danger },
+  partnerCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.l,
+    padding: spacing.m,
+    gap: spacing.s,
+  },
+  partnerLogo: { height: 90, alignSelf: 'center' },
+  partnerTitle: { ...typography.heading, textAlign: 'center' },
+  partnerText: { ...typography.body },
   footer: { alignItems: 'center', gap: 2, marginTop: spacing.s },
   footerName: { fontSize: 16, fontWeight: '800', color: colors.gold, letterSpacing: 3 },
   footerTagline: { ...typography.small, fontStyle: 'italic' },
